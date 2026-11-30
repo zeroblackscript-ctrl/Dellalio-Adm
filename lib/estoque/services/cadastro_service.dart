@@ -11,7 +11,8 @@ class CadastroService {
   CadastroService({FirebaseFirestore? db}) : _db = db ?? FirebaseFirestore.instance;
   final FirebaseFirestore _db;
 
-  static final CadastroService instancia = CadastroService();
+  /// Trocável nos testes e na prévia das telas (como `Consultas.instancia`).
+  static CadastroService instancia = CadastroService();
 
   static const _camposDeSaldo = {'estoqueFisico', 'estoqueReservado', 'custoMedio'};
 
