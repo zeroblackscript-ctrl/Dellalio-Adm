@@ -5,6 +5,27 @@
     <description>Atualizações do aplicativo Dellalio Cérebro (ADM)</description>
     <language>pt-BR</language>
     <item>
+      <title>Versão 2.2.0</title>
+      <description>
+        - Nova aba Ferramentas: cadastro, com quem está cada uma e desde quando
+        - Entregar e devolver ferramenta (pessoa, função e obra são opcionais)
+        - Manutenção e baixa de ferramenta, com motivo
+        - Relatório de entregas e devoluções, com exportação para planilha
+        - O celular também cadastra materiais novos e ferramentas
+      </description>
+      <pubDate>Mon, 30 Nov 2026 09:30:00 -0300</pubDate>
+      <sparkle:version>2.2.0.19</sparkle:version>
+      <sparkle:shortVersionString>2.2.0</sparkle:shortVersionString>
+      <sparkle:releaseNotesLink>https://github.com/zeroblackscript-ctrl/Dellalio-Adm/releases/tag/v2.2.0</sparkle:releaseNotesLink>
+      <sparkle:minimumSystemVersion>10.0</sparkle:minimumSystemVersion>
+      <enclosure
+        url="https://github.com/zeroblackscript-ctrl/Dellalio-Adm/releases/download/v2.2.0/DellalioCerebroADM_Setup_v2.2.0.exe"
+        sparkle:version="2.2.0.19"
+        sparkle:shortVersionString="2.2.0"
+        length="22203844"
+        type="application/octet-stream" />
+    </item>
+    <item>
       <title>Versão 2.1.0</title>
       <description>
         - Comprovantes de retirada e de entrada, numerados em sequência

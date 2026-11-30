@@ -16,6 +16,7 @@ import 'package:DELLALIO/estoque/models/models.dart';
 import 'package:DELLALIO/estoque/services/casamento_service.dart';
 import 'package:DELLALIO/estoque/services/consultas.dart';
 import 'package:DELLALIO/estoque/services/estoque_service.dart';
+import 'package:DELLALIO/estoque/services/ferramenta_service.dart';
 import 'package:DELLALIO/estoque/services/lista_service.dart';
 import 'package:DELLALIO/estoque/services/pedido_service.dart';
 import 'package:DELLALIO/estoque/services/responsavel.dart';
@@ -250,6 +251,40 @@ void main() {
       File('$_saida/c12-comprovante-dialogo.png').writeAsBytesSync(png!.buffer.asUint8List());
     });
     await _foto(tester, 'c9-conferencia-claro', shell(SecaoCerebro.listas, lista: 'rodrigues'), escuro: false);
+
+    // Ferramentas: lista, relatório e ficha.
+    final ferr = FerramentaService(db: db);
+    FerramentaService.instancia = ferr;
+    await tester.runAsync(() async {
+      final furadeira = await ferr.criar(const Ferramenta(id: '', nome: 'Furadeira de impacto', codigo: 'F-012', marca: 'Bosch GSB 550', local: 'Armário 2'));
+      final serra = await ferr.criar(const Ferramenta(id: '', nome: 'Serra circular', codigo: 'S-03', marca: 'Makita 5007', local: 'Armário 1'));
+      final parafusadeira = await ferr.criar(const Ferramenta(id: '', nome: 'Parafusadeira', codigo: 'P-07', marca: 'DeWalt 20V', local: 'Armário 2'));
+      await ferr.criar(const Ferramenta(id: '', nome: 'Nível a laser', marca: 'Bosch GLL 3-80', local: 'Gaveta N1'));
+      final tupia = await ferr.criar(const Ferramenta(id: '', nome: 'Tupia', codigo: 'T-01', local: 'Armário 1'));
+      await ferr.entregar(serra, pessoaNome: 'Carlos Souza', pessoaFuncao: 'Montador', obra: 'Rodrigues');
+      await ferr.entregar(parafusadeira, pessoaNome: 'Ana Lima', pessoaFuncao: 'Montadora', obra: 'Souza');
+      await ferr.entregar(furadeira, pessoaNome: 'Carlos Souza', pessoaFuncao: 'Montador');
+      await ferr.devolver(furadeira, observacao: 'Sem a maleta');
+      await ferr.mandarParaManutencao(tupia, observacao: 'Trocar escovas');
+    });
+    await _foto(tester, 'c13-ferramentas', shell(SecaoCerebro.ferramentas));
+    Future<void> fotoPorCima(String nome, Finder alvo) async {
+      await tester.tap(alvo);
+      for (var i = 0; i < 8; i++) {
+        await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 30)));
+        await tester.pump(const Duration(milliseconds: 250));
+      }
+      await tester.runAsync(() async {
+        final boundary = tester.renderObject<RenderRepaintBoundary>(find.byType(RepaintBoundary).first);
+        final img = await boundary.toImage();
+        final png = await img.toByteData(format: ui.ImageByteFormat.png);
+        File('$_saida/$nome.png').writeAsBytesSync(png!.buffer.asUint8List());
+      });
+    }
+
+    await fotoPorCima('c15-ferramenta-ficha', find.text('Furadeira de impacto'));
+    await _foto(tester, 'c14-ferramentas-relatorio', shell(SecaoCerebro.ferramentas));
+    await fotoPorCima('c14-ferramentas-relatorio', find.text('Relatório'));
     await tester.pumpWidget(const SizedBox());
   }, skip: _saida == null || _fontes == null);
 }

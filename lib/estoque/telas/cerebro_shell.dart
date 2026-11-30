@@ -18,6 +18,7 @@ import '../ui/kit_estoque.dart';
 import '../services/cadastro_service.dart';
 import 'comprovantes_tela.dart';
 import 'configuracoes_tela.dart';
+import 'ferramentas_tela.dart';
 import 'listas_tela.dart';
 import 'materiais_tela.dart';
 import 'movimentacoes_tela.dart';
@@ -152,6 +153,7 @@ class _CerebroShellState extends State<CerebroShell> {
     SecaoCerebro.materiais => const MateriaisTela(),
     SecaoCerebro.movimentacoes => const MovimentacoesTela(),
     SecaoCerebro.comprovantes => const ComprovantesTela(),
+    SecaoCerebro.ferramentas => const FerramentasTela(),
     SecaoCerebro.listas => const ListasTela(),
     SecaoCerebro.pedidos => const PedidosTela(),
     SecaoCerebro.configuracoes => const ConfiguracoesTela(),

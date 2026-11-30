@@ -130,6 +130,48 @@ class Consultas {
       .snapshots()
       .map((d) => d.exists ? Comprovante.fromFirestore(d) : null);
 
+  /// Ferramentas em ordem de nome (baixadas só se pedir).
+  Stream<List<Ferramenta>> ferramentas({bool incluirBaixadas = false}) =>
+      _db.collection('ferramentas').snapshots().map((s) {
+        final lista = s.docs.map(Ferramenta.fromFirestore).where((f) => incluirBaixadas || f.ativa).toList()
+          ..sort((a, b) => a.nome.toLowerCase().compareTo(b.nome.toLowerCase()));
+        return lista;
+      });
+
+  Stream<Ferramenta?> ferramenta(String id) => _db
+      .collection('ferramentas')
+      .doc(id)
+      .snapshots()
+      .map((d) => d.exists ? Ferramenta.fromFirestore(d) : null);
+
+  /// Histórico de uma ferramenta, mais novo primeiro (ordena aqui: assim
+  /// não precisa de índice composto).
+  Stream<List<MovFerramenta>> movimentosDaFerramenta(String ferramentaId) => _db
+      .collection('ferramentas_movimentos')
+      .where('ferramentaId', isEqualTo: ferramentaId)
+      .snapshots()
+      .map((s) => s.docs.map(MovFerramenta.fromFirestore).toList()..sort(_maisNovoPrimeiro));
+
+  /// Relatório: entregas e devoluções a partir de [desde], mais novas primeiro.
+  Stream<List<MovFerramenta>> movimentosFerramentas({DateTime? desde, int limite = 1000}) {
+    Query<Map<String, dynamic>> q = _db.collection('ferramentas_movimentos');
+    if (desde != null) q = q.where('criadoEm', isGreaterThanOrEqualTo: Timestamp.fromDate(desde));
+    return q
+        .orderBy('criadoEm', descending: true)
+        .limit(limite)
+        .snapshots()
+        .map((s) => s.docs.map(MovFerramenta.fromFirestore).toList());
+  }
+
+  /// Sem data do servidor ainda = acabou de ser gravado = mais novo.
+  static int _maisNovoPrimeiro(MovFerramenta a, MovFerramenta b) {
+    final da = a.criadoEm, dbb = b.criadoEm;
+    if (da == null && dbb == null) return 0;
+    if (da == null) return -1;
+    if (dbb == null) return 1;
+    return dbb.compareTo(da);
+  }
+
   Stream<int> avisosNaoLidos() => _db
       .collection('avisos')
       .where('lido', isEqualTo: false)

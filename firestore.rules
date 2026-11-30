@@ -26,11 +26,20 @@ service cloud.firestore {
       allow create: if request.auth != null;
     }
 
+    // Histórico de ferramentas (quem pegou, quem devolveu): o relatório não
+    // pode ser reescrito depois.
+    match /ferramentas_movimentos/{id} {
+      allow read: if true;
+      allow create: if request.auth != null;
+    }
+
     // Regras se somam (qualquer `allow` que case libera), então as exceções
-    // de `movimentacoes` e `comprovantes` precisam ficar aqui também.
+    // acima precisam ficar aqui também.
     match /{colecao}/{documento=**} {
       allow read: if true;
-      allow write: if colecao != 'movimentacoes' && colecao != 'comprovantes';
+      allow write: if colecao != 'movimentacoes'
+        && colecao != 'comprovantes'
+        && colecao != 'ferramentas_movimentos';
     }
   }
 }

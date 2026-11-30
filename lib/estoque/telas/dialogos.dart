@@ -110,6 +110,20 @@ TextStyle get _texto => TextStyle(color: panelIvory, fontSize: 14);
 
 double? _num(String s) => double.tryParse(s.trim().replaceAll('.', '').replaceAll(',', '.'));
 
+/// Mesma moldura/campo/texto dos diálogos daqui, para outras telas
+/// (ferramentas) não duplicarem o visual.
+Widget molduraDialogo({
+  required String titulo,
+  String? subtitulo,
+  required Widget child,
+  List<Widget> acoes = const [],
+  double largura = 520,
+}) => _Moldura(titulo: titulo, subtitulo: subtitulo, acoes: acoes, largura: largura, child: child);
+
+InputDecoration campoDialogo(String rotulo, {String? sufixo}) => _campo(rotulo, sufixo: sufixo);
+
+TextStyle get textoDialogo => _texto;
+
 String _numTexto(double? v) => v == null ? '' : fmtNumero(v).replaceAll('.', '');
 
 // ================================================================ avisos

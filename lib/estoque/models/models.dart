@@ -1,6 +1,7 @@
 export 'aviso.dart';
 export 'comprovante.dart';
 export 'enums.dart';
+export 'ferramenta.dart';
 export 'fornecedor.dart';
 export 'lista_corte.dart';
 export 'material_estoque.dart';
