@@ -162,6 +162,7 @@ Future<void> abrirAvisos(BuildContext context) => showDialog(
               TipoAviso.pedidoPronto => (Icons.shopping_cart_outlined, estoqueAlerta),
               TipoAviso.listaPronta => (Icons.check_circle_outline, estoqueOk),
               TipoAviso.notaLancada => (Icons.receipt_long_outlined, estoqueOk),
+              TipoAviso.pedidoProducao => (Icons.front_hand_outlined, estoqueOuro),
               TipoAviso.alerta => (Icons.warning_amber_rounded, estoqueFalta),
             };
             return Cascata(
@@ -191,6 +192,8 @@ Future<void> abrirAvisos(BuildContext context) => showDialog(
                     nav.ir(SecaoCerebro.pedidos, pedidoId: a.pedidoId);
                   } else if (a.notaFiscalId != null) {
                     abrirNota(context, a.notaFiscalId!);
+                  } else if (a.tipo == TipoAviso.pedidoProducao) {
+                    nav.ir(SecaoCerebro.requisicoes);
                   }
                 },
               ),

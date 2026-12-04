@@ -172,6 +172,73 @@ class Consultas {
     return dbb.compareTo(da);
   }
 
+  // ------------------------------------------------------ sequência da CNC
+
+  /// Fila da CNC (cortando + na fila), na ordem de corte.
+  Stream<List<ItemSequencia>> sequenciaAberta() => _db
+      .collection('sequencia_corte')
+      .where('situacao', whereIn: [SituacaoCorte.fila.name, SituacaoCorte.cortando.name])
+      .snapshots()
+      .map((s) => s.docs.map(ItemSequencia.fromFirestore).toList()..sort(ItemSequencia.comparar));
+
+  /// Clientes já cortados, mais recentes primeiro.
+  Stream<List<ItemSequencia>> sequenciaCortados({int limite = 30}) => _db
+      .collection('sequencia_corte')
+      .where('situacao', isEqualTo: SituacaoCorte.cortado.name)
+      .snapshots()
+      .map((s) {
+        final l = s.docs.map(ItemSequencia.fromFirestore).toList()..sort(ItemSequencia.comparar);
+        return l.take(limite).toList();
+      });
+
+  // -------------------------------------------------- pedidos da produção
+
+  /// Pedidos ainda abertos (novo, separando, pronto). Urgentes primeiro.
+  Stream<List<Requisicao>> requisicoesAbertas() => _db
+      .collection('requisicoes')
+      .where('situacao', whereIn: [
+        SituacaoRequisicao.nova.name,
+        SituacaoRequisicao.separando.name,
+        SituacaoRequisicao.pronta.name,
+      ])
+      .snapshots()
+      .map((s) => s.docs.map(Requisicao.fromFirestore).toList()..sort(Requisicao.comparar));
+
+  /// Todos os pedidos a partir de [desde] (histórico), mais novos primeiro.
+  Stream<List<Requisicao>> requisicoes({DateTime? desde, int limite = 300}) {
+    Query<Map<String, dynamic>> q = _db.collection('requisicoes');
+    if (desde != null) q = q.where('criadoEm', isGreaterThanOrEqualTo: Timestamp.fromDate(desde));
+    return q
+        .orderBy('criadoEm', descending: true)
+        .limit(limite)
+        .snapshots()
+        .map((s) => s.docs.map(Requisicao.fromFirestore).toList()..sort((a, b) => b.numero.compareTo(a.numero)));
+  }
+
+  /// Pedidos de uma pessoa da produção (ordena aqui: sem índice composto).
+  Stream<List<Requisicao>> requisicoesDe(String pessoaId, {int limite = 40}) => _db
+      .collection('requisicoes')
+      .where('solicitanteId', isEqualTo: pessoaId)
+      .snapshots()
+      .map((s) {
+        final l = s.docs.map(Requisicao.fromFirestore).toList()..sort((a, b) => b.numero.compareTo(a.numero));
+        return l.take(limite).toList();
+      });
+
+  Stream<Requisicao?> requisicao(String id) => _db
+      .collection('requisicoes')
+      .doc(id)
+      .snapshots()
+      .map((d) => d.exists ? Requisicao.fromFirestore(d) : null);
+
+  /// Quem pode pedir material (ativos, ou todos com [incluirInativos]).
+  Stream<List<PessoaProducao>> pessoasProducao({bool incluirInativos = false}) =>
+      _db.collection('pessoas_producao').snapshots().map((s) {
+        final l = s.docs.map(PessoaProducao.fromFirestore).where((p) => incluirInativos || p.ativo).toList()
+          ..sort((a, b) => a.nome.toLowerCase().compareTo(b.nome.toLowerCase()));
+        return l;
+      });
+
   Stream<int> avisosNaoLidos() => _db
       .collection('avisos')
       .where('lido', isEqualTo: false)

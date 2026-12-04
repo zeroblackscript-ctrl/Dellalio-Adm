@@ -19,7 +19,9 @@ import 'package:DELLALIO/estoque/services/estoque_service.dart';
 import 'package:DELLALIO/estoque/services/ferramenta_service.dart';
 import 'package:DELLALIO/estoque/services/lista_service.dart';
 import 'package:DELLALIO/estoque/services/pedido_service.dart';
+import 'package:DELLALIO/estoque/services/requisicao_service.dart';
 import 'package:DELLALIO/estoque/services/responsavel.dart';
+import 'package:DELLALIO/estoque/services/sequencia_service.dart';
 import 'package:DELLALIO/estoque/telas/cerebro_shell.dart';
 import 'package:DELLALIO/estoque/telas/nav_cerebro.dart';
 import 'package:DELLALIO/estoque/ui/kit_estoque.dart';
@@ -285,6 +287,51 @@ void main() {
     await fotoPorCima('c15-ferramenta-ficha', find.text('Furadeira de impacto'));
     await _foto(tester, 'c14-ferramentas-relatorio', shell(SecaoCerebro.ferramentas));
     await fotoPorCima('c14-ferramentas-relatorio', find.text('Relatório'));
+
+    // Sequência CNC e pedidos da produção.
+    final seq = SequenciaService(db: db);
+    SequenciaService.instancia = seq;
+    final req = RequisicaoService(db: db);
+    RequisicaoService.instancia = req;
+    await tester.runAsync(() async {
+      final hoje = DateTime.now();
+      Future<ListaCorte> l(String id) async => ListaCorte.fromFirestore(await db.collection('listas_corte').doc(id).get());
+      final souza = await seq.adicionarLista(await l('souza'));
+      await seq.iniciar(souza);
+      final rod = await seq.adicionarLista(await l('rodrigues'));
+      await seq.editar(rod, clienteNome: 'Rodrigues', projetoNome: 'Cozinha', prazo: hoje.add(const Duration(days: 2)), urgente: true);
+      await seq.adicionar(clienteNome: 'Fernandes', projetoNome: 'Dormitório casal', prazo: hoje.subtract(const Duration(days: 1)), observacao: 'MDF Grafite do cliente');
+      await seq.adicionar(clienteNome: 'Oliveira', projetoNome: 'Home office', prazo: hoje.add(const Duration(days: 12)));
+      final per = await seq.adicionar(clienteNome: 'Pereira', projetoNome: 'Banheiro');
+      await seq.concluir(per, listas: ListaService(db: db, estoque: EstoqueService(db: db)));
+
+      final carlosId = await req.criarPessoa(nome: 'Carlos Souza', funcao: 'Montador', pin: '1234');
+      final anaId = await req.criarPessoa(nome: 'Ana Lima', funcao: 'Marceneira', pin: '4321');
+      await req.criarPessoa(nome: 'Rafael Lima', funcao: 'Ajudante', pin: '1111');
+      Future<PessoaProducao> p(String id) async => PessoaProducao.fromFirestore(await db.collection('pessoas_producao').doc(id).get());
+      final antigo = await req.criar(pessoa: await p(anaId), itens: const [ItemRequisicao(materialId: 'paraf', nome: 'Parafuso 4x40 Philips', unidade: UnidadeEstoque.cx, quantidade: 1)], clienteNome: 'Souza');
+      await req.entregar(antigo, estoque: EstoqueService(db: db));
+      final r2 = await req.criar(pessoa: await p(anaId), itens: const [ItemRequisicao(materialId: 'fita', nome: 'Fita de borda branca 22mm', unidade: UnidadeEstoque.m, quantidade: 30)], clienteNome: 'Souza');
+      await req.separar(r2.id);
+      await req.criar(
+        pessoa: await p(carlosId),
+        clienteNome: 'Rodrigues',
+        urgente: true,
+        observacao: 'Pra fechar o balcão hoje',
+        itens: const [
+          ItemRequisicao(materialId: 'branco', nome: 'MDF Branco TX 18mm', unidade: UnidadeEstoque.ch, quantidade: 2),
+          ItemRequisicao(materialId: 'cola', nome: 'Cola PVA 1 kg', unidade: UnidadeEstoque.un, quantidade: 2),
+          ItemRequisicao(nome: 'Cola de contato 2,8 kg', quantidade: 1),
+        ],
+      );
+    });
+    await _foto(tester, 'c16-sequencia-cnc', shell(SecaoCerebro.sequencia));
+    await _foto(tester, 'c17-pedidos-producao', shell(SecaoCerebro.requisicoes));
+    await fotoPorCima('c18-pessoas-producao', find.text('Pessoas e PINs'));
+    await _foto(tester, 'c19-entregar-pedido', shell(SecaoCerebro.requisicoes));
+    await fotoPorCima('c19-entregar-pedido', find.text('Entregar').first);
+    await _foto(tester, 'c20-etiquetas', shell(SecaoCerebro.materiais, material: 'louro'));
+    await fotoPorCima('c20-etiquetas', find.text('Etiqueta QR'));
     await tester.pumpWidget(const SizedBox());
   }, skip: _saida == null || _fontes == null);
 }

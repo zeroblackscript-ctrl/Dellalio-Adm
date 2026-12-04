@@ -8,3 +8,5 @@ export 'material_estoque.dart';
 export 'movimentacao.dart';
 export 'nota_fiscal.dart';
 export 'pedido_compra.dart';
+export 'requisicao.dart';
+export 'sequencia.dart';

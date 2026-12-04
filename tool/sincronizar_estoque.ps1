@@ -23,9 +23,12 @@ $arquivos = @(
   'models\movimentacao.dart',
   'models\nota_fiscal.dart',
   'models\pedido_compra.dart',
+  'models\requisicao.dart',
+  'models\sequencia.dart',
   'util\normalizar.dart',
   'util\quantidade.dart',
   'util\datas.dart',
+  'util\qr.dart',
   'importacao\conversor_unidades.dart',
   'services\aviso_service.dart',
   'services\cadastro_service.dart',
@@ -35,8 +38,10 @@ $arquivos = @(
   'services\lista_service.dart',
   'services\pedido_service.dart',
   'services\reserva_service.dart',
+  'services\requisicao_service.dart',
   'services\responsavel.dart',
   'services\saldo.dart',
+  'services\sequencia_service.dart',
   'ui\formatos.dart',
   'ui\comprovante_pdf.dart'
 )

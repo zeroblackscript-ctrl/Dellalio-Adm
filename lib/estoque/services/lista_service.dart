@@ -5,6 +5,7 @@ import '../models/models.dart';
 import 'estoque_service.dart';
 import 'pedido_service.dart';
 import 'reserva_service.dart';
+import 'sequencia_service.dart';
 
 /// Fim da vida de uma lista: cortada (baixa) ou cancelada (libera tudo).
 /// Usado pelo Cérebro e pelo Gerenciador — responsável = quem está logado.
@@ -28,7 +29,11 @@ class ListaService {
   /// Baixa: `saida` consumindo a reserva de cada item, origem
   /// `projetoCortado`, motivo "Produção". Com [compradoPorFora], o que
   /// faltava entra e sai na hora (comprado direto, sem passar pelo pedido).
-  Future<void> marcarCortada(String listaId, {bool compradoPorFora = false}) async {
+  ///
+  /// Com [atualizarSequencia] o cliente sai da sequência da CNC quando
+  /// todas as listas dele forem cortadas (falso quando quem chama é a
+  /// própria sequência).
+  Future<void> marcarCortada(String listaId, {bool compradoPorFora = false, bool atualizarSequencia = true}) async {
     final lista = ListaCorte.fromFirestore(await _ref(listaId).get());
     if (lista.status == StatusLista.cortada || lista.status == StatusLista.cancelada) return;
 
@@ -78,6 +83,13 @@ class ListaService {
       'cortadaEm': FieldValue.serverTimestamp(),
       'cortadaPor': resp.nome,
     });
+    if (atualizarSequencia) {
+      try {
+        await SequenciaService(db: _db).listaCortada(listaId);
+      } catch (e) {
+        debugPrint('Sequência não atualizada ($listaId): $e');
+      }
+    }
   }
 
   /// Libera todas as reservas, tira dos rascunhos o que veio só desta lista

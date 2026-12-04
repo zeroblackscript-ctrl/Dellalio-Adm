@@ -210,6 +210,7 @@ enum TipoAviso {
   pedidoPronto,
   listaPronta,
   notaLancada,
+  pedidoProducao,
   alerta;
 
   static TipoAviso fromName(String? nome) =>

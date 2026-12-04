@@ -1,9 +1,11 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:desktop_drop/desktop_drop.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
+import 'package:local_notifier/local_notifier.dart';
 
 import '../../core/theme.dart';
 import '../../core/user_session.dart';
@@ -24,6 +26,8 @@ import 'materiais_tela.dart';
 import 'movimentacoes_tela.dart';
 import 'nav_cerebro.dart';
 import 'pedidos_tela.dart';
+import 'requisicoes_tela.dart';
+import 'sequencia_tela.dart';
 import 'visao_geral.dart';
 
 /// Casca do Cérebro: barra lateral com as 5 seções + configurações e o
@@ -63,6 +67,29 @@ class _CerebroShellState extends State<CerebroShell> {
     migrarEstoqueAntigo()
         .catchError((_) => 0)
         .whenComplete(Automacao.instancia.iniciar);
+    _vigiarPedidosProducao();
+  }
+
+  StreamSubscription<List<Requisicao>>? _pedidos;
+
+  /// Pedido novo vindo do celular da produção vira notificação do Windows
+  /// (o aviso é gravado lá, então o `notificarSO` daqui não dispara).
+  void _vigiarPedidosProducao() {
+    if (!Platform.isWindows) return;
+    Set<String>? conhecidos;
+    _pedidos = Consultas.instancia.requisicoesAbertas().listen((l) {
+      final novos = l.where((r) => r.situacao == SituacaoRequisicao.nova).toList();
+      final antes = conhecidos;
+      conhecidos = {for (final r in l) r.id};
+      if (antes == null) return; // primeira leitura: só o que já existia
+      for (final r in novos.where((r) => !antes.contains(r.id))) {
+        LocalNotification(
+          title: r.urgente ? 'URGENTE · pedido da produção' : 'Pedido da produção',
+          body: 'nº ${r.numeroFormatado} de ${r.solicitanteNome}: '
+              '${r.itens.take(3).map((i) => i.nome).join(', ')}${r.itens.length > 3 ? '…' : ''}',
+        ).show();
+      }
+    }, onError: (_) {});
   }
 
   Future<void> _soltou(DropDoneDetails d) async {
@@ -101,6 +128,7 @@ class _CerebroShellState extends State<CerebroShell> {
   @override
   void dispose() {
     ThemeNotifier.instance.removeListener(_tema);
+    _pedidos?.cancel();
     _nav.dispose();
     super.dispose();
   }
@@ -155,6 +183,8 @@ class _CerebroShellState extends State<CerebroShell> {
     SecaoCerebro.comprovantes => const ComprovantesTela(),
     SecaoCerebro.ferramentas => const FerramentasTela(),
     SecaoCerebro.listas => const ListasTela(),
+    SecaoCerebro.sequencia => const SequenciaTela(),
+    SecaoCerebro.requisicoes => const RequisicoesTela(),
     SecaoCerebro.pedidos => const PedidosTela(),
     SecaoCerebro.configuracoes => const ConfiguracoesTela(),
   };
@@ -235,7 +265,11 @@ class _BarraLateral extends StatelessWidget {
                 secao: s,
                 ativo: nav.secao == s,
                 indice: i,
-                badge: s == SecaoCerebro.listas ? const _BadgeConfirmar() : null,
+                badge: switch (s) {
+                  SecaoCerebro.listas => const _BadgeConfirmar(),
+                  SecaoCerebro.requisicoes => const _BadgeRequisicoes(),
+                  _ => null,
+                },
               ),
           const Spacer(),
           _ItemNav(
@@ -347,6 +381,38 @@ class _BadgeConfirmar extends StatelessWidget {
             '$n',
             style: const TextStyle(
               color: Color(0xFF1B1503),
+              fontSize: 11.5,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+        );
+      },
+    );
+  }
+}
+
+/// Pedidos novos da produção (ainda ninguém pegou pra separar).
+class _BadgeRequisicoes extends StatelessWidget {
+  const _BadgeRequisicoes();
+
+  @override
+  Widget build(BuildContext context) {
+    return StreamBuilder<List<Requisicao>>(
+      stream: Consultas.instancia.requisicoesAbertas(),
+      builder: (context, snap) {
+        final l = (snap.data ?? const <Requisicao>[]).where((r) => r.situacao == SituacaoRequisicao.nova).toList();
+        if (l.isEmpty) return const SizedBox.shrink();
+        final urgente = l.any((r) => r.urgente);
+        return Container(
+          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 1),
+          decoration: BoxDecoration(
+            color: urgente ? estoqueFalta : dellalioGold,
+            borderRadius: BorderRadius.circular(99),
+          ),
+          child: Text(
+            '${l.length}',
+            style: TextStyle(
+              color: urgente ? Colors.white : const Color(0xFF1B1503),
               fontSize: 11.5,
               fontWeight: FontWeight.w700,
             ),

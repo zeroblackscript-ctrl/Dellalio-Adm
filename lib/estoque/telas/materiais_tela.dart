@@ -14,6 +14,40 @@ import 'nav_cerebro.dart';
 
 enum _Filtro { todos, categoria, minimo, novos }
 
+FormatoEtiqueta _ultimoFormato = FormatoEtiqueta.a4;
+
+/// Pergunta o papel (folha A4 ou rolo térmico) e abre a impressão.
+Future<void> imprimirEtiquetasEscolhendo(BuildContext context, List<MaterialEstoque> materiais) async {
+  final formato = await showDialog<FormatoEtiqueta>(
+    context: context,
+    builder: (ctx) => molduraDialogo(
+      titulo: materiais.length == 1 ? 'Etiqueta de ${materiais.first.nome}' : 'Etiquetas de ${materiais.length} materiais',
+      subtitulo: 'O QR abre a ficha do material na câmera de qualquer celular (Gerenciador).',
+      acoes: [BotaoEstoque(rotulo: 'Cancelar', variante: VarianteBotao.fantasma, onPressed: () => Navigator.pop(ctx))],
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          for (final f in FormatoEtiqueta.values)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 8),
+              child: BotaoEstoque(
+                rotulo: f.rotulo,
+                icone: f == FormatoEtiqueta.a4 ? Icons.grid_view : Icons.receipt_outlined,
+                variante: f == _ultimoFormato ? VarianteBotao.principal : VarianteBotao.secundario,
+                larguraTotal: true,
+                onPressed: () => Navigator.pop(ctx, f),
+              ),
+            ),
+        ],
+      ),
+    ),
+  );
+  if (formato == null) return;
+  _ultimoFormato = formato;
+  await imprimirEtiquetas(materiais, formato: formato);
+}
+
 class MateriaisTela extends StatefulWidget {
   const MateriaisTela({super.key});
   @override
@@ -108,13 +142,28 @@ class _MateriaisTelaState extends State<MateriaisTela> {
                           const SizedBox(width: 12),
                           if (_selecionando) ...[
                             BotaoEstoque(
+                              rotulo: lista.every((m) => _selecionados.contains(m.id)) ? 'Desmarcar' : 'Marcar os ${lista.length}',
+                              variante: VarianteBotao.fantasma,
+                              pequeno: true,
+                              onPressed: lista.isEmpty
+                                  ? null
+                                  : () => setState(() {
+                                      if (lista.every((m) => _selecionados.contains(m.id))) {
+                                        _selecionados.removeAll(lista.map((m) => m.id));
+                                      } else {
+                                        _selecionados.addAll(lista.map((m) => m.id));
+                                      }
+                                    }),
+                            ),
+                            const SizedBox(width: 8),
+                            BotaoEstoque(
                               rotulo: 'Imprimir ${_selecionados.length}',
                               icone: Icons.qr_code_2,
                               variante: VarianteBotao.principal,
                               pequeno: true,
                               onPressed: _selecionados.isEmpty
                                   ? null
-                                  : () => imprimirEtiquetas(todos.where((m) => _selecionados.contains(m.id)).toList()),
+                                  : () => imprimirEtiquetasEscolhendo(context, todos.where((m) => _selecionados.contains(m.id)).toList()),
                             ),
                             const SizedBox(width: 8),
                           ],
@@ -456,7 +505,7 @@ class _FichaMaterialState extends State<FichaMaterial> {
               ),
               BotaoEstoque(rotulo: 'Ajustar saldo', pequeno: true, onPressed: () => ajustarSaldo(context, m)),
               BotaoEstoque(rotulo: 'Editar', variante: VarianteBotao.fantasma, pequeno: true, onPressed: () => editarMaterial(context, m: m)),
-              BotaoEstoque(rotulo: 'Etiqueta QR', variante: VarianteBotao.fantasma, pequeno: true, onPressed: () => imprimirEtiquetas([m])),
+              BotaoEstoque(rotulo: 'Etiqueta QR', variante: VarianteBotao.fantasma, pequeno: true, onPressed: () => imprimirEtiquetasEscolhendo(context, [m])),
               BotaoEstoque(
                 rotulo: 'Desativar',
                 variante: VarianteBotao.fantasma,

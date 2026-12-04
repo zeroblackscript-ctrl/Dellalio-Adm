@@ -7,7 +7,9 @@ enum SecaoCerebro {
   comprovantes('Comprovantes', Icons.receipt_long_outlined),
   ferramentas('Ferramentas', Icons.handyman_outlined),
   listas('Listas de corte', Icons.description_outlined),
-  pedidos('Pedidos', Icons.shopping_cart_outlined),
+  sequencia('Sequência CNC', Icons.format_list_numbered),
+  requisicoes('Produção', Icons.front_hand_outlined),
+  pedidos('Compras', Icons.shopping_cart_outlined),
   configuracoes('Configurações', Icons.settings_outlined);
 
   const SecaoCerebro(this.rotulo, this.icone);
