@@ -5,6 +5,27 @@
     <description>Atualizações do aplicativo Dellalio Cérebro (ADM)</description>
     <language>pt-BR</language>
     <item>
+      <title>Versão 2.3.0</title>
+      <description>
+        - Sequência CNC: ordem dos clientes na CNC router, quem está na máquina e "Cortado" dá baixa
+        - Pedidos da produção: a equipe pede material pelo celular (nome + PIN) e o galpão separa e entrega
+        - Margem de segurança: 5% do estoque fica fora do disponível (ajustável em Configurações)
+        - Etiquetas QR abrem a ficha na câmera do celular; folha A4 ou rolo térmico
+        - "Pedidos" passa a se chamar "Compras"
+      </description>
+      <pubDate>Fri, 04 Dec 2026 08:45:00 -0300</pubDate>
+      <sparkle:version>2.3.0.20</sparkle:version>
+      <sparkle:shortVersionString>2.3.0</sparkle:shortVersionString>
+      <sparkle:releaseNotesLink>https://github.com/zeroblackscript-ctrl/Dellalio-Adm/releases/tag/v2.3.0</sparkle:releaseNotesLink>
+      <sparkle:minimumSystemVersion>10.0</sparkle:minimumSystemVersion>
+      <enclosure
+        url="https://github.com/zeroblackscript-ctrl/Dellalio-Adm/releases/download/v2.3.0/DellalioCerebroADM_Setup_v2.3.0.exe"
+        sparkle:version="2.3.0.20"
+        sparkle:shortVersionString="2.3.0"
+        length="22385815"
+        type="application/octet-stream" />
+    </item>
+    <item>
       <title>Versão 2.2.0</title>
       <description>
         - Nova aba Ferramentas: cadastro, com quem está cada uma e desde quando
