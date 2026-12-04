@@ -63,7 +63,7 @@ class _CerebroShellState extends State<CerebroShell> {
     if (!widget.iniciarAutomacao) return;
     // Converte o estoque antigo uma única vez (flag em config/migracoes),
     // depois começa a vigiar as pastas.
-    CadastroService.instancia.carregarConfig();
+    _config = CadastroService.instancia.ouvirConfig();
     migrarEstoqueAntigo()
         .catchError((_) => 0)
         .whenComplete(Automacao.instancia.iniciar);
@@ -71,6 +71,7 @@ class _CerebroShellState extends State<CerebroShell> {
   }
 
   StreamSubscription<List<Requisicao>>? _pedidos;
+  StreamSubscription<Object?>? _config;
 
   /// Pedido novo vindo do celular da produção vira notificação do Windows
   /// (o aviso é gravado lá, então o `notificarSO` daqui não dispara).
@@ -129,6 +130,7 @@ class _CerebroShellState extends State<CerebroShell> {
   void dispose() {
     ThemeNotifier.instance.removeListener(_tema);
     _pedidos?.cancel();
+    _config?.cancel();
     _nav.dispose();
     super.dispose();
   }

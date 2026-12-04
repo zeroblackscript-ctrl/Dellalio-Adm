@@ -29,6 +29,7 @@ $arquivos = @(
   'util\quantidade.dart',
   'util\datas.dart',
   'util\qr.dart',
+  'util\margem.dart',
   'importacao\conversor_unidades.dart',
   'services\aviso_service.dart',
   'services\cadastro_service.dart',

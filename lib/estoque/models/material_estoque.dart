@@ -1,5 +1,6 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 
+import '../util/margem.dart';
 import 'enums.dart';
 import 'leitura.dart';
 
@@ -60,8 +61,15 @@ class MaterialEstoque {
     this.atualizadoEm,
   });
 
+  /// Margem de segurança deste material (5% do físico, por padrão).
+  double get margem => MargemSeguranca.de(estoqueFisico, unidade);
+
+  /// O que dá pra contar: físico − margem − reservado (nunca negativo).
   /// Sempre calculado, nunca gravado.
-  double get disponivel => estoqueFisico - estoqueReservado;
+  double get disponivel {
+    final d = estoqueFisico - margem - estoqueReservado;
+    return d < 0 ? 0 : d;
+  }
 
   bool get abaixoDoMinimo => estoqueMinimo > 0 && disponivel < estoqueMinimo;
 

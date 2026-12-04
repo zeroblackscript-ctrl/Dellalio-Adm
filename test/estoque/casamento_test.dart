@@ -5,6 +5,7 @@ import 'package:DELLALIO/estoque/services/estoque_service.dart';
 import 'package:DELLALIO/estoque/services/lista_service.dart';
 import 'package:DELLALIO/estoque/services/pedido_service.dart';
 import 'package:DELLALIO/estoque/services/responsavel.dart';
+import 'package:DELLALIO/estoque/util/margem.dart';
 import 'package:DELLALIO/estoque/services/score_casamento.dart';
 import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -65,6 +66,11 @@ ItemListaCorte _item(String desc, double q, String un, {String? ref, CategoriaMa
     );
 
 void main() {
+  // Lógica de reserva sem a margem de segurança (ela tem testes próprios
+  // em margem_test.dart).
+  setUpAll(() => MargemSeguranca.percentual = 0);
+  tearDownAll(() => MargemSeguranca.percentual = 0.05);
+
   group('score de casamento', () {
     final louro18 = _mat('l18', 'MDF Louro Freijó 18mm', esp: 18);
 

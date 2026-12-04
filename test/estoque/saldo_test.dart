@@ -1,5 +1,6 @@
 import 'package:DELLALIO/estoque/models/enums.dart';
 import 'package:DELLALIO/estoque/services/saldo.dart';
+import 'package:DELLALIO/estoque/util/margem.dart';
 import 'package:DELLALIO/estoque/util/quantidade.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -12,6 +13,11 @@ CalculoSaldo _s(double fisico, double reservado, [double custo = 0]) =>
     );
 
 void main() {
+  // Lógica de reserva sem a margem de segurança (ela tem testes próprios
+  // em margem_test.dart).
+  setUpAll(() => MargemSeguranca.percentual = 0);
+  tearDownAll(() => MargemSeguranca.percentual = 0.05);
+
   test('entrada recalcula custo médio ponderado', () {
     final r = _s(4, 0, 300).entrada(6, custoUnitario: 350);
     expect(r.fisico, 10);

@@ -6,6 +6,7 @@ import '../services/cadastro_service.dart';
 import '../services/consultas.dart';
 import '../ui/formatos.dart';
 import '../ui/kit_estoque.dart';
+import '../util/margem.dart';
 import '../util/normalizar.dart';
 import '../util/quantidade.dart';
 import 'dialogos.dart';
@@ -456,7 +457,7 @@ class _FichaMaterialState extends State<FichaMaterial> {
             children: [
               Expanded(
                 child: Text(
-                  'Mínimo ${fmtQtd(m.estoqueMinimo, u)} · custo médio ${fmtMoeda(m.custoMedio)}',
+                  'Mínimo ${fmtQtd(m.estoqueMinimo, u)} · margem ${fmtQtd(m.margem, u)} (${MargemSeguranca.rotulo}) · custo médio ${fmtMoeda(m.custoMedio)}',
                   style: TextStyle(color: panelSlateDim, fontSize: 12.5),
                 ),
               ),

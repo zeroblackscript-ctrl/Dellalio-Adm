@@ -1,7 +1,10 @@
+import 'dart:async';
+
 import 'package:cloud_firestore/cloud_firestore.dart';
 
 import '../importacao/conversor_unidades.dart';
 import '../models/models.dart';
+import '../util/margem.dart';
 import '../util/normalizar.dart';
 import 'estoque_service.dart';
 
@@ -70,17 +73,37 @@ class CadastroService {
   DocumentReference<Map<String, dynamic>> get _config =>
       _db.collection('config').doc('estoque');
 
-  /// Carrega a chapa padrão (compartilhada entre as máquinas).
+  static void _aplicar(Map<String, dynamic>? d) {
+    final larg = d?['chapaPadraoLarguraMm'];
+    final alt = d?['chapaPadraoAlturaMm'];
+    final margem = d?['margemSeguranca'];
+    if (larg is num && larg > 0) ChapaPadrao.larguraMm = larg.toDouble();
+    if (alt is num && alt > 0) ChapaPadrao.alturaMm = alt.toDouble();
+    if (margem is num && margem >= 0 && margem < 0.5) MargemSeguranca.percentual = margem.toDouble();
+  }
+
+  /// Carrega a chapa padrão e a margem de segurança (compartilhadas entre
+  /// as máquinas).
   Future<void> carregarConfig() async {
     try {
-      final d = (await _config.get()).data();
-      final larg = d?['chapaPadraoLarguraMm'];
-      final alt = d?['chapaPadraoAlturaMm'];
-      if (larg is num && larg > 0) ChapaPadrao.larguraMm = larg.toDouble();
-      if (alt is num && alt > 0) ChapaPadrao.alturaMm = alt.toDouble();
+      _aplicar((await _config.get()).data());
     } catch (_) {
-      // Fica o padrão 2750 × 1850.
+      // Fica o padrão 2750 × 1850 e 5%.
     }
+  }
+
+  /// Igual a [carregarConfig], mas acompanha mudanças feitas em outra
+  /// máquina (ex.: margem trocada no Cérebro vale na hora no celular).
+  StreamSubscription<DocumentSnapshot<Map<String, dynamic>>> ouvirConfig() =>
+      _config.snapshots().listen((s) => _aplicar(s.data()), onError: (_) {});
+
+  /// [percentual] em fração (0,05 = 5%).
+  Future<void> salvarMargem(double percentual) async {
+    if (percentual < 0 || percentual >= 0.5) {
+      throw ArgumentError('Margem entre 0% e 49%.');
+    }
+    MargemSeguranca.percentual = percentual;
+    await _config.set({'margemSeguranca': percentual}, SetOptions(merge: true));
   }
 
   Future<void> salvarChapaPadrao(double larguraMm, double alturaMm) async {

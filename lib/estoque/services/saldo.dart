@@ -1,4 +1,5 @@
 import '../models/enums.dart';
+import '../util/margem.dart';
 
 /// Resultado de aplicar uma operação ao saldo de um material.
 class NovoSaldo {
@@ -43,7 +44,11 @@ class CalculoSaldo {
     required this.unidade,
   });
 
-  double get disponivel => _pos(fisico - reservado);
+  /// Parte do físico que não entra em reserva (ver [MargemSeguranca]).
+  double get margem => MargemSeguranca.de(fisico, unidade);
+
+  /// O que ainda dá pra reservar: físico − margem − reservado.
+  double get disponivel => _pos(fisico - margem - reservado);
 
   NovoSaldo entrada(double qtd, {double? custoUnitario}) {
     final q = _pos(qtd);
